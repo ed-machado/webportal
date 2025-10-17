@@ -1,0 +1,39 @@
+export AWS_ACCESS_KEY_ID=test
+export AWS_SECRET_ACCESS_KEY=test
+export AWS_DEFAULT_REGION=sa-east-1
+export LOCALSTACK_AUTH_TOKEN="token-localstack"
+
+docker-compose up -d
+
+sleep 5
+
+# Create Table
+aws --endpoint-url="http://localhost:4566" dynamodb create-table \
+  --region "sa-east-1" \
+  --table-name "tb_users" \
+  --attribute-definitions \
+    AttributeName=user_id,AttributeType=S \
+    AttributeName=email,AttributeType=S \
+  --key-schema \
+    AttributeName=user_id,KeyType=HASH \
+  --provisioned-throughput \
+    ReadCapacityUnits=5,WriteCapacityUnits=5 \
+  --global-secondary-indexes \
+    "[
+      {
+        \"IndexName\": \"email-index\",
+        \"KeySchema\": [
+          {\"AttributeName\": \"email\", \"KeyType\": \"HASH\"}
+        ],
+        \"Projection\": {
+          \"ProjectionType\": \"INCLUDE\",
+          \"NonKeyAttributes\": [\"user_id\"]
+        },
+        \"ProvisionedThroughput\": {
+          \"ReadCapacityUnits\": 5,
+          \"WriteCapacityUnits\": 5
+        }
+      }
+    ]" \
+  --query 'TableDescription.TableName' \
+  --output text
