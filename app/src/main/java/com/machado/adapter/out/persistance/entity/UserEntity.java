@@ -99,8 +99,8 @@ public class UserEntity {
         return new User(
                 this.userId,
                 this.email,
-                this.password,
                 this.nickname,
+                this.password,
                 this.updatedAt,
                 this.createdAt
         );
